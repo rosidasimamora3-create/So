@@ -6,14 +6,10 @@
     <title>Dashboard OSIS</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">
-    </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js">
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
     <style>
         /* ============================================================
                    iOS STYLE RESET & VARIABLES
@@ -69,6 +65,101 @@
             transition: background 0.3s, color 0.3s;
             -webkit-font-smoothing: antialiased;
             -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* ===== LOGIN PAGE STYLES ===== */
+        #loginPage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: var(--bg);
+            padding: 20px;
+        }
+
+        .login-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            box-shadow: var(--shadow);
+            border: 0.5px solid var(--card-border);
+            width: 100%;
+            max-width: 360px;
+            text-align: center;
+        }
+
+        .login-card h1 {
+            font-size: 24px;
+            font-weight: 800;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+        }
+
+        .login-card p {
+            color: var(--text-tertiary);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .login-form .input-group {
+            margin-bottom: 16px;
+            text-align: left;
+        }
+
+        .login-form label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-tertiary);
+            margin-bottom: 6px;
+            margin-left: 4px;
+            text-transform: uppercase;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            border: 0.5px solid var(--card-border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        .login-form input:focus {
+            border-color: var(--blue);
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            border-radius: var(--radius-sm);
+            border: none;
+            background: var(--blue);
+            color: white;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: opacity 0.2s, transform 0.1s;
+        }
+
+        .login-btn:active {
+            transform: scale(0.98);
+        }
+
+        .login-error {
+            color: var(--red);
+            font-size: 13px;
+            margin-top: 12px;
+            display: none;
+        }
+
+        /* ===== DASHBOARD WRAPPER ===== */
+        #dashboardPage {
+            display: none;
         }
 
         ::-webkit-scrollbar {
@@ -486,18 +577,19 @@
 
         .list-item .act {
             display: flex;
-            gap: 2px;
+            align-items: center;
+            justify-content: center;
         }
         .list-item .act button {
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
             border: none;
             border-radius: 50%;
             background: transparent;
             color: var(--text-tertiary);
+            font-size: 14px;
             cursor: pointer;
             transition: all 0.2s;
-            font-size: 13px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -937,141 +1029,155 @@
 </head>
 <body>
 
-    <div class="app" id="app">
-
-        <!-- ===== NAV ===== -->
-        <nav class="nav">
-            <div class="nav-title">
-                Aspirasi <small>OSIS</small>
-            </div>
-            <div class="nav-actions">
-                <button class="nav-btn" onclick="toggleDarkMode()" id="darkToggle" title="Mode Gelap">
-                    <i class="fas fa-moon"></i>
-                </button>
-                <button class="nav-btn" onclick="generateWeeklyReport()" title="Rekap Mingguan">
-                    <i class="fas fa-file-alt"></i>
-                </button>
-                <button class="nav-btn primary" onclick="refreshData()" id="refreshBtn">
-                    <i class="fas fa-sync-alt"></i> Refresh
-                </button>
-            </div>
-        </nav>
-
-        <!-- ===== STATS ===== -->
-        <section class="stats" id="statsContainer">
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span class="stat-label">Total</span>
-                    <span class="stat-icon"><i class="fas fa-envelope"></i></span>
+    <!-- ===== LOGIN PAGE ===== -->
+    <div id="loginPage">
+        <div class="login-card">
+            <h1>Aspirasi OSIS</h1>
+            <p>Silakan login untuk masuk ke dashboard</p>
+            <form class="login-form" id="loginForm">
+                <div class="input-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Masukkan username" required autocomplete="username">
                 </div>
-                <div class="stat-number blue" id="totalPesan">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span class="stat-label">Saran</span>
-                    <span class="stat-icon"><i class="fas fa-lightbulb"></i></span>
+                <div class="input-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Masukkan password" required autocomplete="current-password">
                 </div>
-                <div class="stat-number orange" id="totalSaran">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span class="stat-label">Keluhan</span>
-                    <span class="stat-icon"><i class="fas fa-comment-dots"></i></span>
-                </div>
-                <div class="stat-number red" id="totalKeluhan">0</div>
-            </div>
-            <div class="stat-card">
-                <div class="stat-top">
-                    <span class="stat-label">Hari Ini</span>
-                    <span class="stat-icon"><i class="fas fa-calendar-day"></i></span>
-                </div>
-                <div class="stat-number green" id="totalHariIni">0</div>
-            </div>
-        </section>
-
-        <!-- ===== CHARTS ===== -->
-        <section class="charts">
-            <div class="chart-box">
-                <h4><i class="fas fa-chart-bar"></i> 7 Hari</h4>
-                <div class="chart-wrap"><canvas id="weeklyChart"></canvas></div>
-            </div>
-            <div class="chart-box">
-                <h4><i class="fas fa-chart-pie"></i> Saran vs Keluhan</h4>
-                <div class="chart-wrap"><canvas id="pieChart"></canvas></div>
-            </div>
-        </section>
-
-        <!-- ===== FILTER ===== -->
-        <div class="filter-bar">
-            <div class="segmented" id="segmentedFilter">
-                <button class="active" data-filter="all">Semua</button>
-                <button data-filter="Saran">💡 Saran</button>
-                <button data-filter="Keluhan">⚠️ Keluhan</button>
-            </div>
-            <div class="search-wrap">
-                <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Cari pesan..." />
-            </div>
-            <div class="actions">
-                <button class="btn-action danger" onclick="batchDelete()" id="btnBatchDelete">
-                    <i class="fas fa-trash"></i> Hapus
-                </button>
-                <button class="btn-action danger-all" onclick="deleteAll()" id="btnDeleteAll">
-                    <i class="fas fa-trash-alt"></i>
-                </button>
-                <span class="sel-count" id="selectedCount">0</span>
-            </div>
-        </div>
-
-        <!-- ===== LIST ===== -->
-        <div class="list-wrap">
-            <div id="listContainer">
-                <div class="empty-state">
-                    <i class="fas fa-spinner fa-spin"></i>
-                    <h3>Memuat data...</h3>
-                </div>
-            </div>
-        </div>
-
-    </div>
-
-    <!-- ===== MODAL DETAIL ===== -->
-    <div class="modal-overlay" id="modalOverlay">
-        <div class="modal-box">
-            <div class="modal-head">
-                <h2>📋 Detail</h2>
-                <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
-            </div>
-            <div class="field">
-                <label>Kategori</label>
-                <div class="val kategori" id="detailKategori">-</div>
-            </div>
-            <div class="field">
-                <label>Pesan</label>
-                <div class="val" id="detailPesan" style="white-space:pre-wrap;">-</div>
-            </div>
-            <div class="field">
-                <label>Dikirim</label>
-                <div class="val" id="detailTanggal" style="font-weight:400;color:var(--text-tertiary);">-</div>
-            </div>
-            <div class="modal-actions">
-                <button class="btn-danger" onclick="deleteMessage(currentDetailId)"><i class="fas fa-trash"></i> Hapus</button>
-                <button class="btn-secondary" onclick="closeModal()">Tutup</button>
-            </div>
+                <button type="submit" class="login-btn">Masuk</button>
+                <div class="login-error" id="loginError">Username atau password salah!</div>
+            </form>
         </div>
     </div>
 
-    <!-- ===== MODAL WEEKLY ===== -->
-    <div class="modal-overlay" id="weeklyModal">
-        <div class="modal-box weekly-report">
-            <div class="modal-head">
-                <h2>📊 Rekap Mingguan</h2>
-                <button class="close-btn" onclick="closeWeeklyModal()"><i class="fas fa-times"></i></button>
+    <!-- ===== DASHBOARD PAGE ===== -->
+    <div id="dashboardPage">
+        <div class="app" id="app">
+
+            <!-- ===== NAV ===== -->
+            <nav class="nav">
+                <div class="nav-title">
+                    Aspirasi <small>OSIS</small>
+                </div>
+                <div class="nav-actions">
+                    <button class="nav-btn" onclick="toggleDarkMode()" id="darkToggle" title="Mode Gelap">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    <button class="nav-btn" onclick="generateWeeklyReport()" title="Rekap Mingguan">
+                        <i class="fas fa-file-alt"></i>
+                    </button>
+                    <button class="nav-btn" onclick="logout()" title="Keluar">
+                        <i class="fas fa-sign-out-alt"></i>
+                    </button>
+                    <button class="nav-btn primary" onclick="refreshData()" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </nav>
+
+            <!-- ===== STATS ===== -->
+            <section class="stats" id="statsContainer">
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Total</span>
+                        <span class="stat-icon"><i class="fas fa-envelope"></i></span>
+                    </div>
+                    <div class="stat-number blue" id="totalPesan">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Saran</span>
+                        <span class="stat-icon"><i class="fas fa-lightbulb"></i></span>
+                    </div>
+                    <div class="stat-number orange" id="totalSaran">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Keluhan</span>
+                        <span class="stat-icon"><i class="fas fa-exclamation-circle"></i></span>
+                    </div>
+                    <div class="stat-number red" id="totalKeluhan">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">Hari Ini</span>
+                        <span class="stat-icon"><i class="fas fa-calendar-day"></i></span>
+                    </div>
+                    <div class="stat-number green" id="totalHariIni">0</div>
+                </div>
+            </section>
+
+            <!-- ===== FILTER ===== -->
+            <div class="filter-bar">
+                <div class="segmented" id="segmentedFilter">
+                    <button class="active" data-filter="all">Semua</button>
+                    <button data-filter="Saran">💡 Saran</button>
+                    <button data-filter="Keluhan">⚠️ Keluhan</button>
+                </div>
+                <div class="search-wrap">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Cari pesan..." />
+                </div>
+                <div class="actions">
+                    <button class="btn-action danger" onclick="batchDelete()" id="btnBatchDelete">
+                        <i class="fas fa-trash"></i> Hapus
+                    </button>
+                    <button class="btn-action danger-all" onclick="deleteAll()" id="btnDeleteAll">
+                        <i class="fas fa-trash-alt"></i>
+                    </button>
+                    <span class="sel-count" id="selectedCount">0</span>
+                </div>
             </div>
-            <div id="weeklyContent">
-                <div style="text-align:center;padding:24px 0;">
-                    <i class="fas fa-spinner fa-spin" style="font-size:28px;color:var(--blue);"></i>
-                    <p style="margin-top:10px;color:var(--text-tertiary);">Memuat rekap...</p>
+
+            <!-- ===== LIST ===== -->
+            <div class="list-wrap">
+                <div id="listContainer">
+                    <div class="empty-state">
+                        <i class="fas fa-spinner fa-spin"></i>
+                        <h3>Memuat data...</h3>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ===== MODAL DETAIL ===== -->
+        <div class="modal-overlay" id="modalOverlay">
+            <div class="modal-box">
+                <div class="modal-head">
+                    <h2>📋 Detail</h2>
+                    <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="field">
+                    <label>Kategori</label>
+                    <div class="val kategori" id="detailKategori">-</div>
+                </div>
+                <div class="field">
+                    <label>Pesan</label>
+                    <div class="val" id="detailPesan" style="white-space:pre-wrap;">-</div>
+                </div>
+                <div class="field">
+                    <label>Dikirim</label>
+                    <div class="val" id="detailTanggal" style="font-weight:400;color:var(--text-tertiary);">-</div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-danger" onclick="deleteMessage(currentDetailId)"><i class="fas fa-trash"></i> Hapus</button>
+                    <button class="btn-secondary" onclick="closeModal()">Tutup</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== MODAL WEEKLY ===== -->
+        <div class="modal-overlay" id="weeklyModal">
+            <div class="modal-box weekly-report">
+                <div class="modal-head">
+                    <h2>📊 Rekap Mingguan</h2>
+                    <button class="close-btn" onclick="closeWeeklyModal()"><i class="fas fa-times"></i></button>
+                </div>
+                <div id="weeklyContent">
+                    <div style="text-align:center;padding:24px 0;">
+                        <i class="fas fa-spinner fa-spin" style="font-size:28px;color:var(--blue);"></i>
+                        <p style="margin-top:10px;color:var(--text-tertiary);">Memuat rekap...</p>
+                    </div>
                 </div>
             </div>
         </div>
@@ -1079,14 +1185,66 @@
 
     <script>
         // ============================================================
-        // 1. KONFIGURASI SUPABASE (SAMA SEPERTI SEBELUMNYA)
+        // 1. AUTHENTICATION LOGIC
+        // ============================================================
+        const USERNAME_VALID = "osisgaruda";
+        const PASSWORD_VALID = "osis932";
+
+        const loginPage = document.getElementById('loginPage');
+        const dashboardPage = document.getElementById('dashboardPage');
+        const loginForm = document.getElementById('loginForm');
+        const loginError = document.getElementById('loginError');
+
+        function checkAuth() {
+            if (sessionStorage.getItem('isLoggedIn') === 'true') {
+                showDashboard();
+            } else {
+                showLogin();
+            }
+        }
+
+        function showDashboard() {
+            loginPage.style.display = 'none';
+            dashboardPage.style.display = 'block';
+            loadData();
+            setupRealtime();
+        }
+
+        function showLogin() {
+            loginPage.style.display = 'flex';
+            dashboardPage.style.display = 'none';
+        }
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('username').value;
+            const pass = document.getElementById('password').value;
+
+            if (user === USERNAME_VALID && pass === PASSWORD_VALID) {
+                sessionStorage.setItem('isLoggedIn', 'true');
+                loginError.style.display = 'none';
+                showDashboard();
+            } else {
+                loginError.style.display = 'block';
+            }
+        });
+
+        function logout() {
+            if (confirm('Apakah Anda yakin ingin keluar?')) {
+                sessionStorage.removeItem('isLoggedIn');
+                location.reload();
+            }
+        }
+
+        // ============================================================
+        // 2. KONFIGURASI SUPABASE
         // ============================================================
         const SUPABASE_URL = 'https://jwqggymnkbjypokmflsu.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_Ks4RIbpTwrIgbP-7ONDSjw_ZcpMJ1Tl';
         const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
         // ============================================================
-        // 2. STATE
+        // 3. STATE
         // ============================================================
         let pesanData = [];
         let selectedIds = new Set();
@@ -1098,7 +1256,7 @@
         let pieChart = null;
 
         // ============================================================
-        // 3. DOM REFS
+        // 4. DOM REFS
         // ============================================================
         const $ = id => document.getElementById(id);
         const listContainer = $('listContainer');
@@ -1120,10 +1278,9 @@
         let filterSort = 'newest';
 
         // ============================================================
-        // 4. UTILITY
+        // 5. UTILITY
         // ============================================================
-        function escapeHTML(t) { if (!t) return ''; return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g,
-                '&gt;'); }
+        function escapeHTML(t) { if (!t) return ''; return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
         function formatDate(ts) {
             if (!ts) return '-';
@@ -1162,7 +1319,7 @@
         }
 
         // ============================================================
-        // 5. DARK MODE
+        // 6. DARK MODE
         // ============================================================
         function toggleDarkMode() {
             document.body.classList.toggle('dark-mode');
@@ -1172,11 +1329,12 @@
         }
         if (localStorage.getItem('darkMode') === 'true') {
             document.body.classList.add('dark-mode');
-            $('darkToggle').querySelector('i').className = 'fas fa-sun';
+            const icon = $('darkToggle').querySelector('i');
+            if(icon) icon.className = 'fas fa-sun';
         }
 
         // ============================================================
-        // 6. FILTER & SORT
+        // 7. FILTER & SORT
         // ============================================================
         function applyFilters() {
             let filtered = [...pesanData];
@@ -1203,7 +1361,7 @@
         }
 
         // ============================================================
-        // 7. RENDER
+        // 8. RENDER
         // ============================================================
         function renderList(data) {
             if (!data.length) {
@@ -1231,7 +1389,7 @@
                             <span class="badge ${isSaran ? 'saran' : 'keluhan'}">${isSaran ? '💡' : '⚠️'} ${escapeHTML(item.kategori)}</span>
                             <div class="msg" onclick="lihatDetail(${item.id})">
                                 ${preview}
-                                <span class="preview">${safe.length > 50 ? 'Klik detail' : ''}</span>
+                                <span class="preview">${safe.length > 50 ? ' Klik detail' : ''}</span>
                             </div>
                             <span class="date">${formatDate(item.tanggal)}</span>
                             <div class="act">
@@ -1267,7 +1425,7 @@
         }
 
         // ============================================================
-        // 8. LOAD DATA dari SUPABASE
+        // 9. LOAD DATA dari SUPABASE
         // ============================================================
         async function loadData() {
             try {
@@ -1296,7 +1454,7 @@
         }
 
         // ============================================================
-        // 9. SELECT
+        // 10. SELECT
         // ============================================================
         function toggleSelect(id) {
             selectedIds.has(id) ? selectedIds.delete(id) : selectedIds.add(id);
@@ -1304,7 +1462,7 @@
         }
 
         // ============================================================
-        // 10. DELETE
+        // 11. DELETE
         // ============================================================
         async function deleteMessage(id) {
             if (!id) return;
@@ -1325,384 +1483,170 @@
                 selectedIds.delete(id);
                 applyFilters();
                 closeModal();
-                showUndo('1 pesan dihapus');
+                showUndoToast('Pesan dihapus');
             } catch (err) {
-                showToast('❌ ' + err.message);
+                showToast('❌ Gagal menghapus: ' + err.message);
             }
         }
 
         async function batchDelete() {
-            if (!selectedIds.size) return;
+            if (selectedIds.size === 0) return;
             if (!confirm(`Hapus ${selectedIds.size} pesan terpilih?`)) return;
-            const ids = Array.from(selectedIds);
-            const items = pesanData.filter(d => ids.includes(d.id));
 
+            const idsToDelete = Array.from(selectedIds);
             try {
                 const { error } = await supabaseClient
                     .from('aspirasi')
                     .delete()
-                    .in('id', ids);
+                    .in('id', idsToDelete);
 
                 if (error) throw error;
 
-                deletedItems = items.map(d => ({ kategori: d.kategori, pesan: d.pesan, tanggal: d.tanggal }));
-                pesanData = pesanData.filter(d => !ids.includes(d.id));
+                pesanData = pesanData.filter(d => !selectedIds.has(d.id));
                 selectedIds.clear();
                 applyFilters();
-                showUndo(`${ids.length} pesan dihapus`);
+                showToast(`✅ ${idsToDelete.length} pesan dihapus`);
             } catch (err) {
-                showToast('❌ ' + err.message);
+                showToast('❌ Gagal menghapus: ' + err.message);
             }
         }
 
         async function deleteAll() {
-            if (!pesanData.length) { showToast('⚠️ Tidak ada data'); return; }
-            if (!confirm(`Hapus SEMUA ${pesanData.length} pesan?`)) return;
-            const allItems = pesanData.map(d => ({ kategori: d.kategori, pesan: d.pesan, tanggal: d.tanggal }));
+            if (pesanData.length === 0) return;
+            if (!confirm('HAPUS SEMUA PESAN? Tindakan ini tidak bisa dibatalkan.')) return;
 
             try {
                 const { error } = await supabaseClient
                     .from('aspirasi')
                     .delete()
-                    .neq('id', 0);
+                    .neq('id', 0); // Hack to delete all
 
                 if (error) throw error;
 
-                deletedItems = allItems;
                 pesanData = [];
                 selectedIds.clear();
                 applyFilters();
-                showUndo(`Semua ${allItems.length} data dihapus`);
+                showToast('✅ Semua pesan telah dihapus');
             } catch (err) {
-                showToast('❌ ' + err.message);
+                showToast('❌ Gagal menghapus semua: ' + err.message);
             }
         }
 
-        // ============================================================
-        // 11. UNDO
-        // ============================================================
-        function showUndo(msg) {
-            const old = document.querySelector('.undo-toast');
-            if (old) old.remove();
-
-            const el = document.createElement('div');
-            el.className = 'undo-toast';
-            el.innerHTML = `
-                    <span>🗑️ ${msg}</span>
-                    <button class="btn-undo" onclick="undoDelete()">↩️ Batalkan</button>
-                `;
-            document.body.appendChild(el);
-
-            if (undoTimeout) clearTimeout(undoTimeout);
-            undoTimeout = setTimeout(() => { if (el.parentNode) el.remove();
-                deletedItems = []; }, 8000);
-        }
-
         async function undoDelete() {
-            if (!deletedItems.length) return;
+            if (deletedItems.length === 0) return;
             try {
                 const { error } = await supabaseClient
                     .from('aspirasi')
                     .insert(deletedItems);
 
                 if (error) throw error;
-
-                await loadData();
                 deletedItems = [];
-                document.querySelector('.undo-toast')?.remove();
-                showToast('✅ Data dikembalikan');
+                if (undoTimeout) clearTimeout(undoTimeout);
+                const toast = document.querySelector('.undo-toast');
+                if (toast) toast.remove();
+                loadData();
+                showToast('✅ Pesan dikembalikan');
             } catch (err) {
-                showToast('❌ ' + err.message);
+                showToast('❌ Gagal mengembalikan: ' + err.message);
             }
         }
 
         // ============================================================
-        // 12. MODAL
+        // 12. MODAL DETAIL
         // ============================================================
         function lihatDetail(id) {
             const item = pesanData.find(d => d.id === id);
             if (!item) return;
             currentDetailId = id;
-
-            const isSaran = item.kategori === 'Saran';
-            detailKategori.textContent = (isSaran ? '💡' : '⚠️') + ' ' + item.kategori;
-            detailKategori.className = 'val kategori ' + (isSaran ? 'saran' : 'keluhan');
+            detailKategori.textContent = item.kategori;
+            detailKategori.className = 'val kategori ' + item.kategori.toLowerCase();
             detailPesan.textContent = item.pesan;
             detailTanggal.textContent = formatFullDate(item.tanggal);
-
-            showModal(modalOverlay);
+            modalOverlay.classList.add('show');
         }
 
-        function showModal(el) {
-            el.style.display = 'flex';
-            void el.offsetWidth;
-            el.classList.remove('hide');
-            el.classList.add('show');
+        function closeModal() {
+            modalOverlay.classList.remove('show');
         }
-
-        function hideModal(el) {
-            el.classList.remove('show');
-            el.classList.add('hide');
-            setTimeout(() => { el.style.display = 'none';
-                el.classList.remove('hide'); }, 250);
-        }
-
-        function closeModal() { hideModal(modalOverlay);
-            currentDetailId = null; }
 
         // ============================================================
         // 13. WEEKLY REPORT
         // ============================================================
         function generateWeeklyReport() {
+            weeklyModal.classList.add('show');
             const now = new Date();
-            const start = new Date(now);
-            start.setDate(now.getDate() - now.getDay());
-            start.setHours(0, 0, 0, 0);
-            const end = new Date(start);
-            end.setDate(start.getDate() + 6);
-            end.setHours(23, 59, 59, 999);
+            const lastWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const dataMingguIni = pesanData.filter(d => new Date(d.tanggal) >= lastWeek);
 
-            const weekData = pesanData.filter(d => {
-                const dt = new Date(d.tanggal);
-                return dt >= start && dt <= end;
-            });
+            const saran = dataMingguIni.filter(d => d.kategori === 'Saran').length;
+            const keluhan = dataMingguIni.filter(d => d.kategori === 'Keluhan').length;
 
-            const total = weekData.length;
-            const saran = weekData.filter(d => d.kategori === 'Saran').length;
-            const keluhan = weekData.filter(d => d.kategori === 'Keluhan').length;
-
-            const kw = ['kebersihan', 'kantin', 'toilet', 'sampah', 'wc', 'kelas', 'guru', 'pelajaran', 'pr', 'tugas',
-                'seragam', 'fasilitas', 'parkir', 'ac', 'kipas', 'meja', 'kursi'
-            ];
-            const counts = {};
-            weekData.forEach(d => {
-                const txt = d.pesan.toLowerCase();
-                kw.forEach(k => { if (txt.includes(k)) counts[k] = (counts[k] || 0) + 1; });
-            });
-            const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 5);
-
-            const startStr = start.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-            const endStr = end.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
-
-            weeklyContent.innerHTML = `
-                    <div style="text-align:center;padding:6px 0 12px;border-bottom:0.5px solid var(--separator);">
-                        <div style="font-size:20px;font-weight:700;color:var(--blue);">📋 Rekap Mingguan</div>
-                        <div style="font-size:12px;color:var(--text-tertiary);margin-top:2px;">${startStr} — ${endStr}</div>
-                    </div>
+            setTimeout(() => {
+                weeklyContent.innerHTML = `
                     <div class="report-grid">
-                        <div class="item"><div class="num" style="color:var(--blue);">${total}</div><div class="lbl">Total</div></div>
-                        <div class="item"><div class="num" style="color:var(--orange);">${saran}</div><div class="lbl">Saran</div></div>
-                        <div class="item"><div class="num" style="color:var(--red);">${keluhan}</div><div class="lbl">Keluhan</div></div>
-                        <div class="item"><div class="num" style="color:var(--green);">${total ? Math.round((saran/total)*100) : 0}%</div><div class="lbl">% Saran</div></div>
+                        <div class="item"><div class="num blue">${dataMingguIni.length}</div><div class="lbl">Total</div></div>
+                        <div class="item"><div class="num orange">${saran}</div><div class="lbl">Saran</div></div>
+                        <div class="item"><div class="num red">${keluhan}</div><div class="lbl">Keluhan</div></div>
                     </div>
-                    ${top.length ? `
-                        <div style="text-align:center;margin:2px 0 10px;">
-                            <div style="font-size:11px;font-weight:600;color:var(--text-tertiary);margin-bottom:4px;">🏆 Top Kategori</div>
-                            <div class="tags">
-                                ${top.map(([k,v]) => `<span class="tag">${k.charAt(0).toUpperCase()+k.slice(1)} (${v})</span>`).join('')}
-                            </div>
-                        </div>
-                    ` : `
-                        <div style="text-align:center;padding:6px;color:var(--text-tertiary);font-size:13px;">Belum ada data cukup</div>
-                    `}
                     <div class="report-actions">
-                        <button class="btn-pdf" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Unduh PDF</button>
+                        <button class="btn-pdf" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
                         <button class="btn-close-r" onclick="closeWeeklyModal()">Tutup</button>
                     </div>
                 `;
-
-            showModal(weeklyModal);
+            }, 500);
         }
 
-        function closeWeeklyModal() { hideModal(weeklyModal); }
+        function closeWeeklyModal() {
+            weeklyModal.classList.remove('show');
+        }
 
-        // ============================================================
-        // 14. EXPORT PDF
-        // ============================================================
-        function exportPDF() {
+        async function exportPDF() {
             const { jsPDF } = window.jspdf;
-            const doc = new jsPDF('p', 'mm', 'a4');
-            const p = [0, 122, 255];
-
-            const now = new Date();
-            const start = new Date(now);
-            start.setDate(now.getDate() - now.getDay());
-            start.setHours(0, 0, 0, 0);
-            const end = new Date(start);
-            end.setDate(start.getDate() + 6);
-            end.setHours(23, 59, 59, 999);
-            const weekData = pesanData.filter(d => {
-                const dt = new Date(d.tanggal);
-                return dt >= start && dt <= end;
+            const doc = new jsPDF();
+            doc.text('Rekap Aspirasi OSIS', 14, 15);
+            const rows = pesanData.map((item, i) => [i + 1, item.kategori, item.pesan, formatFullDate(item.tanggal)]);
+            doc.autoTable({
+                head: [['No', 'Kategori', 'Pesan', 'Tanggal']],
+                body: rows,
+                startY: 20
             });
-            const total = weekData.length;
-            const saran = weekData.filter(d => d.kategori === 'Saran').length;
-            const keluhan = weekData.filter(d => d.kategori === 'Keluhan').length;
-
-            doc.setFillColor(p[0], p[1], p[2]);
-            doc.rect(0, 0, 210, 42, 'F');
-            doc.setTextColor(255, 255, 255);
-            doc.setFontSize(20);
-            doc.setFont('helvetica', 'bold');
-            doc.text('📋 Rekap Aspirasi OSIS', 20, 22);
-            doc.setFontSize(10);
-            doc.setFont('helvetica', 'normal');
-            doc.text('Periode minggu ini', 20, 34);
-
-            const y0 = 54;
-            const stats = [
-                { label: 'Total', val: total, color: p },
-                { label: 'Saran', val: saran, color: [255, 149, 0] },
-                { label: 'Keluhan', val: keluhan, color: [255, 59, 48] },
-                { label: 'Saran %', val: total ? Math.round((saran / total) * 100) + '%' : '0%', color: p }
-            ];
-            stats.forEach((s, i) => {
-                const x = 20 + i * 42;
-                doc.setFillColor(248, 248, 250);
-                doc.roundedRect(x, y0, 38, 24, 3, 3, 'F');
-                doc.setDrawColor(220, 220, 225);
-                doc.roundedRect(x, y0, 38, 24, 3, 3, 'S');
-                doc.setTextColor(s.color[0], s.color[1], s.color[2]);
-                doc.setFontSize(15);
-                doc.setFont('helvetica', 'bold');
-                doc.text(String(s.val), x + 19, y0 + 13, { align: 'center' });
-                doc.setTextColor(142, 142, 147);
-                doc.setFontSize(7);
-                doc.setFont('helvetica', 'normal');
-                doc.text(s.label, x + 19, y0 + 21, { align: 'center' });
-            });
-
-            const tableData = weekData.sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal)).slice(0, 20).map((d, i) => [
-                i + 1,
-                d.kategori,
-                d.pesan.length > 45 ? d.pesan.substring(0, 45) + '...' : d.pesan,
-                new Date(d.tanggal).toLocaleDateString('id-ID')
-            ]);
-
-            if (tableData.length) {
-                doc.autoTable({
-                    startY: y0 + 32,
-                    head: [
-                        ['#', 'Kategori', 'Pesan', 'Tanggal']
-                    ],
-                    body: tableData,
-                    styles: { fontSize: 8, textColor: [0, 0, 0], lineColor: [200, 200, 205], lineWidth: 0.1 },
-                    headStyles: { fillColor: p, textColor: [255, 255, 255], fontSize: 8, fontStyle: 'bold' },
-                    columnStyles: {
-                        0: { cellWidth: 10, halign: 'center' },
-                        1: { cellWidth: 22, halign: 'center' },
-                        2: { cellWidth: 92 },
-                        3: { cellWidth: 28, halign: 'center' }
-                    },
-                    margin: { left: 20, right: 20 }
-                });
-            }
-
-            const fy = doc.lastAutoTable?.finalY || 250;
-            doc.setFillColor(248, 248, 250);
-            doc.rect(0, fy + 8, 210, 14, 'F');
-            doc.setTextColor(142, 142, 147);
-            doc.setFontSize(7);
-            doc.setFont('helvetica', 'normal');
-            doc.text(`Dicetak: ${new Date().toLocaleString('id-ID')} · Dashboard OSIS`, 105, fy + 17, { align: 'center' });
-
-            doc.save(`rekap_aspirasi_${new Date().toISOString().slice(0,10)}.pdf`);
-            showToast('✅ PDF berhasil diunduh');
+            doc.save('Rekap_Aspirasi_OSIS.pdf');
         }
 
         // ============================================================
-        // 15. CHARTS
+        // 14. CHARTS (Placeholders)
         // ============================================================
-        function updateCharts() {
-            updateWeekly();
-            updatePie();
-        }
-
-        function updateWeekly() {
-            const ctx = document.getElementById('weeklyChart').getContext('2d');
-            const days = [],
-                counts = [];
-            for (let i = 6; i >= 0; i--) {
-                const d = new Date();
-                d.setDate(d.getDate() - i);
-                const key = d.toDateString();
-                days.push(d.toLocaleDateString('id-ID', { weekday: 'short' }));
-                counts.push(pesanData.filter(x => x.tanggal && new Date(x.tanggal).toDateString() === key).length);
-            }
-            if (weeklyChart) weeklyChart.destroy();
-            weeklyChart = new Chart(ctx, {
-                type: 'bar',
-                data: {
-                    labels: days,
-                    datasets: [{
-                        label: 'Aspirasi',
-                        data: counts,
-                        backgroundColor: 'rgba(0,122,255,0.5)',
-                        borderColor: 'rgba(0,122,255,0.9)',
-                        borderWidth: 1.5,
-                        borderRadius: 3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, ticks: { stepSize: 1, color: '#8e8e93' },
-                        grid: { color: 'rgba(0,0,0,0.04)' } },
-                        x: { grid: { display: false }, ticks: { color: '#8e8e93', font: { size: 9 } } }
-                    }
-                }
-            });
-        }
-
-        function updatePie() {
-            const ctx = document.getElementById('pieChart').getContext('2d');
-            const s = pesanData.filter(d => d.kategori === 'Saran').length;
-            const k = pesanData.filter(d => d.kategori === 'Keluhan').length;
-            if (pieChart) pieChart.destroy();
-            pieChart = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: ['💡 Saran', '⚠️ Keluhan'],
-                    datasets: [{
-                        data: [s, k],
-                        backgroundColor: ['rgba(255,149,0,0.7)', 'rgba(255,59,48,0.7)'],
-                        borderColor: ['#ff9500', '#ff3b30'],
-                        borderWidth: 1.5
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { position: 'bottom', labels: { padding: 8, usePointStyle: true,
-                                pointStyle: 'circle', color: '#8e8e93', font: { size: 10 } } }
-                    },
-                    cutout: '68%'
-                }
-            });
-        }
+        function updateCharts() {}
 
         // ============================================================
-        // 16. TOAST
+        // 15. TOAST
         // ============================================================
         function showToast(msg) {
-            const old = document.getElementById('toast');
-            if (old) { old.style.animation = 'toastOut 0.3s forwards';
-                setTimeout(() => old.remove(), 300); }
-            const el = document.createElement('div');
-            el.id = 'toast';
-            el.textContent = msg;
-            document.body.appendChild(el);
+            const old = $('toast');
+            if (old) old.remove();
+            const t = document.createElement('div');
+            t.id = 'toast';
+            t.innerHTML = msg;
+            document.body.appendChild(t);
             setTimeout(() => {
-                el.style.animation = 'toastOut 0.3s forwards';
-                setTimeout(() => el.remove(), 300);
-            }, 3200);
+                t.style.animation = 'toastOut 0.3s forwards';
+                setTimeout(() => t.remove(), 300);
+            }, 3000);
+        }
+
+        function showUndoToast(msg) {
+            const t = document.createElement('div');
+            t.className = 'undo-toast';
+            t.innerHTML = `<span>${msg}</span><button class="btn-undo" onclick="undoDelete()">Urungkan</button>`;
+            document.body.appendChild(t);
+            undoTimeout = setTimeout(() => {
+                t.style.animation = 'toastOut 0.3s forwards';
+                setTimeout(() => t.remove(), 300);
+            }, 5000);
         }
 
         // ============================================================
-        // 17. REFRESH
+        // 16. REFRESH
         // ============================================================
         async function refreshData() {
             refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
@@ -1714,7 +1658,7 @@
         }
 
         // ============================================================
-        // 18. REALTIME
+        // 17. REALTIME
         // ============================================================
         function setupRealtime() {
             supabaseClient
@@ -1727,7 +1671,12 @@
         }
 
         // ============================================================
-        // 19. SEGMENTED CONTROL
+        // 18. INIT
+        // ============================================================
+        checkAuth();
+
+        // ============================================================
+        // 19. EVENT LISTENERS
         // ============================================================
         document.querySelectorAll('#segmentedFilter button').forEach(btn => {
             btn.addEventListener('click', function() {
@@ -1738,46 +1687,22 @@
             });
         });
 
-        // ============================================================
-        // 20. SEARCH (debounce)
-        // ============================================================
         let searchTimer = null;
         searchInput.addEventListener('input', function() {
             clearTimeout(searchTimer);
             searchTimer = setTimeout(() => applyFilters(), 250);
         });
 
-        // ============================================================
-        // 21. KEYBOARD
-        // ============================================================
         document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { closeModal();
+            if (e.key === 'Escape') {
+                closeModal();
                 closeWeeklyModal();
-                searchInput.blur(); }
+                searchInput.blur();
+            }
         });
 
         // ============================================================
-        // 22. WEEKLY NOTIFICATION (1x per minggu)
-        // ============================================================
-        (function checkWeekly() {
-            const today = new Date();
-            if (today.getDay() === 0) {
-                const key = 'lastWeeklyNotif_' + today.toDateString();
-                if (!localStorage.getItem(key)) {
-                    localStorage.setItem(key, '1');
-                    setTimeout(() => showToast('📢 Rekap minggu ini siap! Klik ikon 📊'), 2000);
-                }
-            }
-        })();
-
-        // ============================================================
-        // 23. INIT
-        // ============================================================
-        loadData();
-        setupRealtime();
-
-        // ============================================================
-        // 24. EXPOSE GLOBAL
+        // 20. EXPOSE GLOBAL
         // ============================================================
         window.lihatDetail = lihatDetail;
         window.closeModal = closeModal;
@@ -1791,9 +1716,8 @@
         window.closeWeeklyModal = closeWeeklyModal;
         window.exportPDF = exportPDF;
         window.toggleDarkMode = toggleDarkMode;
+        window.logout = logout;
 
-        console.log('✅ iOS Dashboard OSIS — Supabase connected');
     </script>
-
 </body>
 </html>
