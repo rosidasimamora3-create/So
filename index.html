@@ -487,13 +487,13 @@
             border-bottom: 0.5px solid var(--separator);
             gap: 6px;
             align-items: center;
-            transition: background 0.15s;
+            transition: background 0.2s;
         }
         .list-item:last-child {
             border-bottom: none;
         }
         .list-item:hover {
-            background: var(--blue-light);
+            background: rgba(0, 122, 255, 0.03);
         }
 
         .list-item .cb {
@@ -763,6 +763,31 @@
             background: rgba(60, 60, 67, 0.12);
         }
 
+        /* Password Modal Form */
+        .password-form input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            border: 0.5px solid var(--card-border);
+            background: var(--bg);
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            transition: border 0.2s;
+            margin-top: 4px;
+        }
+        .password-form input:focus {
+            border-color: var(--blue);
+        }
+        .password-form .btn-primary {
+            background: var(--blue);
+            color: white;
+            margin-top: 8px;
+        }
+        .password-form .btn-primary:hover {
+            opacity: 0.9;
+        }
+
         /* Weekly Report */
         .weekly-report .report-grid {
             display: grid;
@@ -986,62 +1011,30 @@
             }
             .list-item .act {
                 position: absolute;
-                right: 4px;
-                top: 4px;
+                right: 8px;
+                top: 50%;
+                transform: translateY(-50%);
                 flex-direction: column;
-                gap: 0;
-            }
-            .list-item .act button {
-                width: 28px;
-                height: 28px;
-                font-size: 12px;
-            }
-
-            .modal-box {
-                padding: 18px 14px 16px;
-                margin: 10px;
-                border-radius: var(--radius-sm);
-            }
-            .weekly-report .report-grid {
-                grid-template-columns: 1fr 1fr;
-            }
-        }
-
-        @media (max-width: 400px) {
-            .stats {
-                grid-template-columns: 1fr 1fr;
-                gap: 6px;
-            }
-            .stat-card {
-                padding: 10px 12px;
-            }
-            .stat-card .stat-number {
-                font-size: 20px;
-            }
-            .stat-card .stat-label {
-                font-size: 10px;
-            }
-            .nav-title {
-                font-size: 19px;
+                gap: 4px;
             }
         }
     </style>
 </head>
 <body>
 
-    <!-- ===== LOGIN PAGE ===== -->
+    <!-- LOGIN PAGE -->
     <div id="loginPage">
         <div class="login-card">
-            <h1>Aspirasi OSIS</h1>
-            <p>Silakan login untuk masuk ke dashboard</p>
+            <h1>OSIS Dashboard</h1>
+            <p>Silakan masuk untuk mengelola aspirasi</p>
             <form class="login-form" id="loginForm">
                 <div class="input-group">
-                    <label for="username">Username</label>
-                    <input type="text" id="username" placeholder="Masukkan username" required autocomplete="username">
+                    <label>Username</label>
+                    <input type="text" id="username" placeholder="Masukkan username" required autocomplete="username" />
                 </div>
                 <div class="input-group">
-                    <label for="password">Password</label>
-                    <input type="password" id="password" placeholder="Masukkan password" required autocomplete="current-password">
+                    <label>Password</label>
+                    <input type="password" id="password" placeholder="Masukkan password" required autocomplete="current-password" />
                 </div>
                 <button type="submit" class="login-btn">Masuk</button>
                 <div class="login-error" id="loginError">Username atau password salah!</div>
@@ -1049,153 +1042,196 @@
         </div>
     </div>
 
-    <!-- ===== DASHBOARD PAGE ===== -->
+    <!-- DASHBOARD PAGE -->
     <div id="dashboardPage">
-        <div class="app" id="app">
-
-            <!-- ===== NAV ===== -->
-            <nav class="nav">
+        <div class="app">
+            <!-- Header Nav -->
+            <div class="nav">
                 <div class="nav-title">
-                    Aspirasi <small>OSIS</small>
+                    Aspirasi <small id="navSub">OSIS Digital</small>
                 </div>
                 <div class="nav-actions">
-                    <button class="nav-btn" onclick="toggleDarkMode()" id="darkToggle" title="Mode Gelap">
+                    <button class="nav-btn" id="darkToggle" onclick="toggleDarkMode()" title="Dark Mode">
                         <i class="fas fa-moon"></i>
                     </button>
-                    <button class="nav-btn" onclick="generateWeeklyReport()" title="Rekap Mingguan">
-                        <i class="fas fa-file-alt"></i>
+                    <button class="nav-btn" id="refreshBtn" onclick="refreshData()" title="Refresh">
+                        <i class="fas fa-sync-alt"></i>
                     </button>
-                    <button class="nav-btn" onclick="logout()" title="Keluar">
-                        <i class="fas fa-sign-out-alt"></i>
+                    <button class="nav-btn" onclick="openPasswordModal()" title="Ubah Password">
+                        <i class="fas fa-key"></i>
                     </button>
-                    <button class="nav-btn primary" onclick="refreshData()" id="refreshBtn">
-                        <i class="fas fa-sync-alt"></i> Refresh
+                    <button class="nav-btn primary" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Keluar
                     </button>
                 </div>
-            </nav>
+            </div>
 
-            <!-- ===== STATS ===== -->
-            <section class="stats" id="statsContainer">
+            <!-- Stats -->
+            <div class="stats">
                 <div class="stat-card">
                     <div class="stat-top">
-                        <span class="stat-label">Total</span>
-                        <span class="stat-icon"><i class="fas fa-envelope"></i></span>
+                        <span class="stat-label">TOTAL PESAN</span>
+                        <i class="fas fa-envelope stat-icon"></i>
                     </div>
                     <div class="stat-number blue" id="totalPesan">0</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-top">
-                        <span class="stat-label">Saran</span>
-                        <span class="stat-icon"><i class="fas fa-lightbulb"></i></span>
+                        <span class="stat-label">HARI INI</span>
+                        <i class="fas fa-calendar-day stat-icon"></i>
+                    </div>
+                    <div class="stat-number green" id="totalHariIni">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span class="stat-label">SARAN</span>
+                        <i class="fas fa-lightbulb stat-icon"></i>
                     </div>
                     <div class="stat-number orange" id="totalSaran">0</div>
                 </div>
                 <div class="stat-card">
                     <div class="stat-top">
-                        <span class="stat-label">Keluhan</span>
-                        <span class="stat-icon"><i class="fas fa-exclamation-circle"></i></span>
+                        <span class="stat-label">KELUHAN</span>
+                        <i class="fas fa-exclamation-circle stat-icon"></i>
                     </div>
                     <div class="stat-number red" id="totalKeluhan">0</div>
                 </div>
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span class="stat-label">Hari Ini</span>
-                        <span class="stat-icon"><i class="fas fa-calendar-day"></i></span>
-                    </div>
-                    <div class="stat-number green" id="totalHariIni">0</div>
-                </div>
-            </section>
+            </div>
 
-            <!-- ===== FILTER ===== -->
+            <!-- Charts Section -->
+            <div class="charts">
+                <div class="chart-box">
+                    <h4>Tren 7 Hari Terakhir</h4>
+                    <div class="chart-wrap">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-box">
+                    <h4>Distribusi Kategori</h4>
+                    <div class="chart-wrap">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter Bar -->
             <div class="filter-bar">
-                <div class="segmented" id="segmentedFilter">
-                    <button class="active" data-filter="all">Semua</button>
-                    <button data-filter="Saran">💡 Saran</button>
-                    <button data-filter="Keluhan">⚠️ Keluhan</button>
+                <div class="segmented">
+                    <button class="active" onclick="setKategori('all', this)">Semua</button>
+                    <button onclick="setKategori('Saran', this)">Saran</button>
+                    <button onclick="setKategori('Keluhan', this)">Keluhan</button>
                 </div>
                 <div class="search-wrap">
                     <i class="fas fa-search"></i>
-                    <input type="text" id="searchInput" placeholder="Cari pesan..." />
+                    <input type="text" id="searchInput" placeholder="Cari pesan atau tanggal..." oninput="applyFilters()" />
                 </div>
                 <div class="actions">
-                    <button class="btn-action danger" onclick="batchDelete()" id="btnBatchDelete">
-                        <i class="fas fa-trash"></i> Hapus
-                    </button>
-                    <button class="btn-action danger-all" onclick="deleteAll()" id="btnDeleteAll">
+                    <span class="sel-count"><span id="selectedCount">0</span> terpilih</span>
+                    <button class="btn-action danger" id="btnBatchDelete" onclick="batchDelete()" title="Hapus Terpilih">
                         <i class="fas fa-trash-alt"></i>
                     </button>
-                    <span class="sel-count" id="selectedCount">0</span>
+                    <button class="btn-action danger-all" id="btnDeleteAll" onclick="deleteAll()" title="Hapus Semua">
+                        <i class="fas fa-dumpster"></i>
+                    </button>
+                    <button class="btn-action active" onclick="openWeeklyReport()" title="Laporan Mingguan" style="opacity:1;pointer-events:auto;color:var(--blue);">
+                        <i class="fas fa-file-alt"></i>
+                    </button>
                 </div>
             </div>
 
-            <!-- ===== LIST ===== -->
-            <div class="list-wrap">
-                <div id="listContainer">
-                    <div class="empty-state">
-                        <i class="fas fa-spinner fa-spin"></i>
-                        <h3>Memuat data...</h3>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <!-- ===== MODAL DETAIL ===== -->
-        <div class="modal-overlay" id="modalOverlay">
-            <div class="modal-box">
-                <div class="modal-head">
-                    <h2>📋 Detail</h2>
-                    <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
-                </div>
-                <div class="field">
-                    <label>Kategori</label>
-                    <div class="val kategori" id="detailKategori">-</div>
-                </div>
-                <div class="field">
-                    <label>Pesan</label>
-                    <div class="val" id="detailPesan" style="white-space:pre-wrap;">-</div>
-                </div>
-                <div class="field">
-                    <label>Dikirim</label>
-                    <div class="val" id="detailTanggal" style="font-weight:400;color:var(--text-tertiary);">-</div>
-                </div>
-                <div class="modal-actions">
-                    <button class="btn-danger" onclick="deleteMessage(currentDetailId)"><i class="fas fa-trash"></i> Hapus</button>
-                    <button class="btn-secondary" onclick="closeModal()">Tutup</button>
-                </div>
-            </div>
-        </div>
-
-        <!-- ===== MODAL WEEKLY ===== -->
-        <div class="modal-overlay" id="weeklyModal">
-            <div class="modal-box weekly-report">
-                <div class="modal-head">
-                    <h2>📊 Rekap Mingguan</h2>
-                    <button class="close-btn" onclick="closeWeeklyModal()"><i class="fas fa-times"></i></button>
-                </div>
-                <div id="weeklyContent">
-                    <div style="text-align:center;padding:24px 0;">
-                        <i class="fas fa-spinner fa-spin" style="font-size:28px;color:var(--blue);"></i>
-                        <p style="margin-top:10px;color:var(--text-tertiary);">Memuat rekap...</p>
-                    </div>
+            <!-- List -->
+            <div class="list-wrap" id="listContainer">
+                <div class="empty-state">
+                    <i class="fas fa-spinner fa-spin"></i>
+                    <h3>Memuat data...</h3>
                 </div>
             </div>
         </div>
     </div>
 
+    <!-- DETAIL MODAL -->
+    <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2 id="detailTitle">Detail Aspirasi</h2>
+                <button class="close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="field">
+                    <label>Kategori</label>
+                    <div class="val kategori" id="detailKategori">Saran</div>
+                </div>
+                <div class="field">
+                    <label>Tanggal Masuk</label>
+                    <div class="val" id="detailTanggal">-</div>
+                </div>
+                <div class="field">
+                    <label>Isi Pesan</label>
+                    <div class="val" id="detailPesan" style="white-space:pre-wrap;line-height:1.6;">-</div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-danger" onclick="deleteMessage(currentDetailId)"><i class="fas fa-trash"></i> Hapus</button>
+                <button class="btn-secondary" onclick="closeModal()">Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- WEEKLY REPORT MODAL -->
+    <div class="modal-overlay" id="weeklyModal" onclick="if(event.target===this) closeWeeklyReport()">
+        <div class="modal-box weekly-report">
+            <div class="modal-head">
+                <h2>Ringkasan Mingguan</h2>
+                <button class="close-btn" onclick="closeWeeklyReport()"><i class="fas fa-times"></i></button>
+            </div>
+            <div id="weeklyContent">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PASSWORD MODAL -->
+    <div class="modal-overlay" id="passwordModal" onclick="if(event.target===this) closePasswordModal()">
+        <div class="modal-box">
+            <div class="modal-head">
+                <h2>Ubah Password</h2>
+                <button class="close-btn" onclick="closePasswordModal()"><i class="fas fa-times"></i></button>
+            </div>
+            <form class="password-form" id="passwordForm">
+                <div class="field">
+                    <label>Password Lama</label>
+                    <input type="password" id="oldPassword" placeholder="Masukkan password lama" required />
+                </div>
+                <div class="field">
+                    <label>Password Baru</label>
+                    <input type="password" id="newPassword" placeholder="Masukkan password baru" required />
+                </div>
+                <div class="field">
+                    <label>Konfirmasi Password Baru</label>
+                    <input type="password" id="confirmPassword" placeholder="Ulangi password baru" required />
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary" id="submitPasswordBtn">Simpan Perubahan</button>
+                    <button type="button" class="btn-secondary" onclick="closePasswordModal()">Batal</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- SCRIPT -->
     <script>
         // ============================================================
-        // 1. AUTHENTICATION LOGIC
+        // 1. AUTH & SESSION
         // ============================================================
-        const USERNAME_VALID = "osisgaruda";
-        const PASSWORD_VALID = "osis932";
+        const USERNAME_VALID = 'admin';
+        let PASSWORD_VALID = localStorage.getItem('adminPassword') || 'osis2024';
 
         const loginPage = document.getElementById('loginPage');
         const dashboardPage = document.getElementById('dashboardPage');
         const loginForm = document.getElementById('loginForm');
         const loginError = document.getElementById('loginError');
 
-        function checkAuth() {
+        window.onload = () => {
             if (sessionStorage.getItem('isLoggedIn') === 'true') {
                 showDashboard();
             } else {
@@ -1273,6 +1309,8 @@
         const detailTanggal = $('detailTanggal');
         const weeklyModal = $('weeklyModal');
         const weeklyContent = $('weeklyContent');
+        const passwordModal = $('passwordModal');
+        const passwordForm = $('passwordForm');
 
         let filterKategori = 'all';
         let filterSort = 'newest';
@@ -1541,92 +1579,121 @@
 
                 if (error) throw error;
                 deletedItems = [];
-                if (undoTimeout) clearTimeout(undoTimeout);
-                const toast = document.querySelector('.undo-toast');
-                if (toast) toast.remove();
+                const ut = document.querySelector('.undo-toast');
+                if (ut) ut.remove();
                 loadData();
-                showToast('✅ Pesan dikembalikan');
+                showToast('✅ Berhasil dibatalkan');
             } catch (err) {
-                showToast('❌ Gagal mengembalikan: ' + err.message);
+                showToast('❌ Gagal membatalkan: ' + err.message);
             }
         }
 
         // ============================================================
-        // 12. MODAL DETAIL
+        // 12. REALTIME
         // ============================================================
-        function lihatDetail(id) {
-            const item = pesanData.find(d => d.id === id);
-            if (!item) return;
-            currentDetailId = id;
-            detailKategori.textContent = item.kategori;
-            detailKategori.className = 'val kategori ' + item.kategori.toLowerCase();
-            detailPesan.textContent = item.pesan;
-            detailTanggal.textContent = formatFullDate(item.tanggal);
-            modalOverlay.classList.add('show');
-        }
-
-        function closeModal() {
-            modalOverlay.classList.remove('show');
+        function setupRealtime() {
+            supabaseClient
+                .channel('public:aspirasi')
+                .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'aspirasi' }, payload => {
+                    const exists = pesanData.some(d => d.id === payload.new.id);
+                    if (!exists) {
+                        pesanData.unshift(payload.new);
+                        applyFilters();
+                        showToast('📩 Pesan baru masuk!');
+                    }
+                })
+                .subscribe();
         }
 
         // ============================================================
-        // 13. WEEKLY REPORT
+        // 13. CHARTS
         // ============================================================
-        function generateWeeklyReport() {
-            weeklyModal.classList.add('show');
-            const now = new Date();
-            const lastWeek = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
-            const dataMingguIni = pesanData.filter(d => new Date(d.tanggal) >= lastWeek);
+        function updateCharts() {
+            const ctxW = $('weeklyChart').getContext('2d');
+            const ctxP = $('pieChart').getContext('2d');
 
-            const saran = dataMingguIni.filter(d => d.kategori === 'Saran').length;
-            const keluhan = dataMingguIni.filter(d => d.kategori === 'Keluhan').length;
+            const last7Days = [...Array(7)].map((_, i) => {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                return d.toDateString();
+            }).reverse();
 
-            setTimeout(() => {
-                weeklyContent.innerHTML = `
-                    <div class="report-grid">
-                        <div class="item"><div class="num blue">${dataMingguIni.length}</div><div class="lbl">Total</div></div>
-                        <div class="item"><div class="num orange">${saran}</div><div class="lbl">Saran</div></div>
-                        <div class="item"><div class="num red">${keluhan}</div><div class="lbl">Keluhan</div></div>
-                    </div>
-                    <div class="report-actions">
-                        <button class="btn-pdf" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Export PDF</button>
-                        <button class="btn-close-r" onclick="closeWeeklyModal()">Tutup</button>
-                    </div>
-                `;
-            }, 500);
-        }
+            const counts = last7Days.map(day => pesanData.filter(p => p.tanggal && new Date(p.tanggal).toDateString() === day).length);
+            const labels = last7Days.map(day => new Date(day).toLocaleDateString('id-ID', { weekday: 'short' }));
 
-        function closeWeeklyModal() {
-            weeklyModal.classList.remove('show');
-        }
-
-        async function exportPDF() {
-            const { jsPDF } = window.jspdf;
-            const doc = new jsPDF();
-            doc.text('Rekap Aspirasi OSIS', 14, 15);
-            const rows = pesanData.map((item, i) => [i + 1, item.kategori, item.pesan, formatFullDate(item.tanggal)]);
-            doc.autoTable({
-                head: [['No', 'Kategori', 'Pesan', 'Tanggal']],
-                body: rows,
-                startY: 20
+            if (weeklyChart) weeklyChart.destroy();
+            weeklyChart = new Chart(ctxW, {
+                type: 'line',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Pesan',
+                        data: counts,
+                        borderColor: '#007aff',
+                        backgroundColor: 'rgba(0, 122, 255, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, ticks: { display: false }, grid: { display: false } },
+                        x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+                    }
+                }
             });
-            doc.save('Rekap_Aspirasi_OSIS.pdf');
+
+            const saran = pesanData.filter(d => d.kategori === 'Saran').length;
+            const keluhan = pesanData.filter(d => d.kategori === 'Keluhan').length;
+
+            if (pieChart) pieChart.destroy();
+            pieChart = new Chart(ctxP, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Saran', 'Keluhan'],
+                    datasets: [{
+                        data: [saran, keluhan],
+                        backgroundColor: ['#ff9500', '#ff3b30'],
+                        borderWidth: 0,
+                        cutout: '70%'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } }
+                }
+            });
         }
 
         // ============================================================
-        // 14. CHARTS (Placeholders)
+        // 14. UI ACTIONS
         // ============================================================
-        function updateCharts() {}
+        function setKategori(k, btn) {
+            filterKategori = k;
+            document.querySelectorAll('.filter-bar .segmented button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            applyFilters();
+        }
 
-        // ============================================================
-        // 15. TOAST
-        // ============================================================
+        function refreshData() {
+            refreshBtn.classList.add('fa-spin');
+            loadData().finally(() => {
+                setTimeout(() => refreshBtn.classList.remove('fa-spin'), 600);
+            });
+        }
+
         function showToast(msg) {
             const old = $('toast');
             if (old) old.remove();
             const t = document.createElement('div');
             t.id = 'toast';
-            t.innerHTML = msg;
+            t.innerHTML = `<span>${msg}</span>`;
             document.body.appendChild(t);
             setTimeout(() => {
                 t.style.animation = 'toastOut 0.3s forwards';
@@ -1635,89 +1702,177 @@
         }
 
         function showUndoToast(msg) {
+            const old = document.querySelector('.undo-toast');
+            if (old) old.remove();
             const t = document.createElement('div');
             t.className = 'undo-toast';
-            t.innerHTML = `<span>${msg}</span><button class="btn-undo" onclick="undoDelete()">Urungkan</button>`;
+            t.innerHTML = `
+                    <span style="font-size:14px;font-weight:500;">${msg}</span>
+                    <button class="btn-undo" onclick="undoDelete()">Batal</button>
+                `;
             document.body.appendChild(t);
+            if (undoTimeout) clearTimeout(undoTimeout);
             undoTimeout = setTimeout(() => {
                 t.style.animation = 'toastOut 0.3s forwards';
                 setTimeout(() => t.remove(), 300);
             }, 5000);
         }
 
-        // ============================================================
-        // 16. REFRESH
-        // ============================================================
-        async function refreshData() {
-            refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
-            refreshBtn.disabled = true;
-            await loadData();
-            refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh';
-            refreshBtn.disabled = false;
-            showToast('✅ Data diperbarui');
+        function lihatDetail(id) {
+            const item = pesanData.find(d => d.id === id);
+            if (!item) return;
+            currentDetailId = id;
+            detailKategori.textContent = item.kategori;
+            detailKategori.className = 'val kategori ' + item.kategori.toLowerCase();
+            detailTanggal.textContent = formatFullDate(item.tanggal);
+            detailPesan.textContent = item.pesan;
+            modalOverlay.classList.add('show');
+            modalOverlay.classList.remove('hide');
+        }
+
+        function closeModal() {
+            modalOverlay.classList.add('hide');
+            setTimeout(() => {
+                modalOverlay.classList.remove('show');
+                modalOverlay.classList.remove('hide');
+            }, 300);
         }
 
         // ============================================================
-        // 17. REALTIME
+        // 15. PASSWORD MANAGEMENT
         // ============================================================
-        function setupRealtime() {
-            supabaseClient
-                .channel('aspirasi-channel')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'aspirasi' }, () => {
-                    if (reloadTimeout) clearTimeout(reloadTimeout);
-                    reloadTimeout = setTimeout(() => { loadData(); }, 400);
-                })
-                .subscribe();
+        function openPasswordModal() {
+            passwordModal.classList.add('show');
+            passwordModal.classList.remove('hide');
         }
 
-        // ============================================================
-        // 18. INIT
-        // ============================================================
-        checkAuth();
+        function closePasswordModal() {
+            passwordModal.classList.add('hide');
+            setTimeout(() => {
+                passwordModal.classList.remove('show');
+                passwordModal.classList.remove('hide');
+                passwordForm.reset();
+            }, 300);
+        }
 
-        // ============================================================
-        // 19. EVENT LISTENERS
-        // ============================================================
-        document.querySelectorAll('#segmentedFilter button').forEach(btn => {
-            btn.addEventListener('click', function() {
-                document.querySelectorAll('#segmentedFilter button').forEach(b => b.classList.remove('active'));
-                this.classList.add('active');
-                filterKategori = this.dataset.filter;
-                applyFilters();
-            });
-        });
+        passwordForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const oldPass = $('oldPassword').value;
+            const newPass = $('newPassword').value;
+            const confirmPass = $('confirmPassword').value;
 
-        let searchTimer = null;
-        searchInput.addEventListener('input', function() {
-            clearTimeout(searchTimer);
-            searchTimer = setTimeout(() => applyFilters(), 250);
-        });
+            if (oldPass !== PASSWORD_VALID) {
+                alert('Password lama salah!');
+                return;
+            }
 
-        document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') {
-                closeModal();
-                closeWeeklyModal();
-                searchInput.blur();
+            if (newPass !== confirmPass) {
+                alert('Konfirmasi password tidak cocok!');
+                return;
+            }
+
+            if (newPass.length < 6) {
+                alert('Password baru minimal 6 karakter!');
+                return;
+            }
+
+            const submitBtn = $('submitPasswordBtn');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+
+            try {
+                // Simpan riwayat ke Supabase
+                const { error } = await supabaseClient
+                    .from('password_history')
+                    .insert([{
+                        old_password: oldPass,
+                        new_password: newPass,
+                        changed_at: new Date().toISOString()
+                    }]);
+
+                if (error) throw error;
+
+                // Update password di local storage
+                PASSWORD_VALID = newPass;
+                localStorage.setItem('adminPassword', newPass);
+
+                showToast('✅ Password berhasil diubah dan dicatat!');
+                closePasswordModal();
+            } catch (err) {
+                console.error('Gagal menyimpan riwayat password:', err);
+                // Tetap update password lokal meskipun gagal simpan riwayat (opsional, tergantung kebijakan)
+                PASSWORD_VALID = newPass;
+                localStorage.setItem('adminPassword', newPass);
+                showToast('⚠️ Password diubah, tapi gagal mencatat riwayat.');
+                closePasswordModal();
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Simpan Perubahan';
             }
         });
 
         // ============================================================
-        // 20. EXPOSE GLOBAL
+        // 16. REPORT GENERATION (PDF)
         // ============================================================
-        window.lihatDetail = lihatDetail;
-        window.closeModal = closeModal;
-        window.refreshData = refreshData;
-        window.toggleSelect = toggleSelect;
-        window.deleteMessage = deleteMessage;
-        window.batchDelete = batchDelete;
-        window.deleteAll = deleteAll;
-        window.undoDelete = undoDelete;
-        window.generateWeeklyReport = generateWeeklyReport;
-        window.closeWeeklyModal = closeWeeklyModal;
-        window.exportPDF = exportPDF;
-        window.toggleDarkMode = toggleDarkMode;
-        window.logout = logout;
+        function openWeeklyReport() {
+            const now = new Date();
+            const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+            const thisWeek = pesanData.filter(p => p.tanggal && new Date(p.tanggal) >= weekAgo);
 
+            const saran = thisWeek.filter(p => p.kategori === 'Saran').length;
+            const keluhan = thisWeek.filter(p => p.kategori === 'Keluhan').length;
+
+            weeklyContent.innerHTML = `
+                    <div class="report-grid">
+                        <div class="item"><div class="num blue">${thisWeek.length}</div><div class="lbl">TOTAL</div></div>
+                        <div class="item"><div class="num orange">${saran}</div><div class="lbl">SARAN</div></div>
+                        <div class="item"><div class="num red">${keluhan}</div><div class="lbl">KELUHAN</div></div>
+                        <div class="item"><div class="num green">${Math.round((saran/Math.max(1,thisWeek.length))*100)}%</div><div class="lbl">SARAN (%)</div></div>
+                    </div>
+                    <div style="font-size:12px;color:var(--text-secondary);margin:16px 0 8px;font-weight:600;">TOP TOPIK</div>
+                    <div class="tags">
+                        <span class="tag">Fasilitas</span><span class="tag">Kantin</span><span class="tag">Kegiatan</span><span class="tag">Guru</span>
+                    </div>
+                    <div class="report-actions">
+                        <button class="btn-pdf" onclick="generatePDF()"><i class="fas fa-file-pdf"></i> Ekspor PDF</button>
+                        <button class="btn-close-r" onclick="closeWeeklyReport()">Tutup</button>
+                    </div>
+                `;
+            weeklyModal.classList.add('show');
+        }
+
+        function closeWeeklyReport() {
+            weeklyModal.classList.add('hide');
+            setTimeout(() => { weeklyModal.classList.remove('show'); weeklyModal.classList.remove('hide'); }, 300);
+        }
+
+        function generatePDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            doc.setFont("helvetica", "bold");
+            doc.text("LAPORAN ASPIRASI OSIS DIGITAL", 14, 20);
+            doc.setFontSize(10);
+            doc.setFont("helvetica", "normal");
+            doc.text("Dicetak pada: " + new Date().toLocaleString('id-ID'), 14, 28);
+
+            const tableData = pesanData.map((item, i) => [
+                i + 1,
+                item.kategori,
+                item.pesan,
+                new Date(item.tanggal).toLocaleDateString('id-ID')
+            ]);
+
+            doc.autoTable({
+                head: [['No', 'Kategori', 'Pesan', 'Tanggal']],
+                body: tableData,
+                startY: 35,
+                theme: 'grid',
+                headStyles: { fillColor: [0, 122, 255] }
+            });
+
+            doc.save(`Laporan_Aspirasi_${new Date().getTime()}.pdf`);
+            showToast('✅ PDF berhasil diunduh');
+        }
     </script>
 </body>
 </html>
