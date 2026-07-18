@@ -1221,54 +1221,68 @@
     <!-- SCRIPT -->
     <script>
         // ============================================================
-        // 1. AUTH & SESSION (DIPERBAIKI - MENGGUNAKAN SUPABASE)
+        // 1. KONFIGURASI SUPABASE
+        // ============================================================
+        const SUPABASE_URL = 'https://jwqggymnkbjypokmflsu.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_Ks4RIbpTwrIgbP-7ONDSjw_ZcpMJ1Tl';
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // ============================================================
+        // 2. AUTH & SESSION
         // ============================================================
         const USERNAME_VALID = 'admin';
-        let PASSWORD_VALID = 'osis2024'; // default sementara, akan di-overwrite
+        let PASSWORD_VALID = 'osis2024';
+        let passwordLoaded = false;
 
         const loginPage = document.getElementById('loginPage');
         const dashboardPage = document.getElementById('dashboardPage');
         const loginForm = document.getElementById('loginForm');
         const loginError = document.getElementById('loginError');
 
-        // Fungsi untuk mengambil password dari Supabase (atau membuat default)
+        // Ambil password dari database
         async function loadAdminPassword() {
             try {
+                console.log('🔍 Mengambil password dari database...');
+
                 const { data, error } = await supabaseClient
-                    .from('admin_settings')
-                    .select('value')
-                    .eq('key', 'admin_password')
+                    .from('users')
+                    .select('password')
+                    .eq('username', USERNAME_VALID)
                     .single();
 
-                if (error && error.code !== 'PGRST116') throw error;
+                if (error) throw error;
 
-                if (data) {
-                    PASSWORD_VALID = data.value;
+                if (data && data.password) {
+                    PASSWORD_VALID = data.password;
+                    console.log('✅ Password berhasil diambil dari database');
                 } else {
-                    // Buat default jika belum ada
+                    // Buat user admin jika belum ada
                     const defaultPass = 'osis2024';
-                    const { error: insertError } = await supabaseClient
-                        .from('admin_settings')
-                        .insert([{ key: 'admin_password', value: defaultPass }]);
-                    if (insertError) throw insertError;
+                    await supabaseClient
+                        .from('users')
+                        .insert([{ username: USERNAME_VALID, password: defaultPass }]);
                     PASSWORD_VALID = defaultPass;
+                    console.log('🆕 User admin dibuat dengan password default');
                 }
+
+                passwordLoaded = true;
             } catch (err) {
-                console.error('Gagal mengambil password dari Supabase:', err);
-                // Fallback ke localStorage (jika ada) atau default
+                console.error('❌ Gagal mengambil password:', err);
                 PASSWORD_VALID = localStorage.getItem('adminPassword') || 'osis2024';
+                passwordLoaded = true;
             }
         }
 
         window.onload = async () => {
-            await loadAdminPassword(); // pastikan password terload sebelum cek login
+            await loadAdminPassword();
+            console.log('📌 Password saat ini:', PASSWORD_VALID);
 
             if (sessionStorage.getItem('isLoggedIn') === 'true') {
                 showDashboard();
             } else {
                 showLogin();
             }
-        }
+        };
 
         function showDashboard() {
             loginPage.style.display = 'none';
@@ -1284,13 +1298,20 @@
 
         loginForm.addEventListener('submit', (e) => {
             e.preventDefault();
-            const user = document.getElementById('username').value;
+
+            if (!passwordLoaded) {
+                alert('⏳ Mohon tunggu, sedang memuat data...');
+                return;
+            }
+
+            const user = document.getElementById('username').value.trim();
             const pass = document.getElementById('password').value;
 
             if (user === USERNAME_VALID && pass === PASSWORD_VALID) {
                 sessionStorage.setItem('isLoggedIn', 'true');
                 loginError.style.display = 'none';
                 showDashboard();
+                showToast('✅ Selamat datang, Admin!');
             } else {
                 loginError.style.display = 'block';
             }
@@ -1304,13 +1325,6 @@
         }
 
         // ============================================================
-        // 2. KONFIGURASI SUPABASE
-        // ============================================================
-        const SUPABASE_URL = 'https://jwqggymnkbjypokmflsu.supabase.co';
-        const SUPABASE_ANON_KEY = 'sb_publishable_Ks4RIbpTwrIgbP-7ONDSjw_ZcpMJ1Tl';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        // ============================================================
         // 3. STATE
         // ============================================================
         let pesanData = [];
@@ -1318,7 +1332,6 @@
         let currentDetailId = null;
         let deletedItems = [];
         let undoTimeout = null;
-        let reloadTimeout = null;
         let weeklyChart = null;
         let pieChart = null;
 
@@ -1399,7 +1412,7 @@
         if (localStorage.getItem('darkMode') === 'true') {
             document.body.classList.add('dark-mode');
             const icon = $('darkToggle').querySelector('i');
-            if(icon) icon.className = 'fas fa-sun';
+            if (icon) icon.className = 'fas fa-sun';
         }
 
         // ============================================================
@@ -1588,7 +1601,7 @@
                 const { error } = await supabaseClient
                     .from('aspirasi')
                     .delete()
-                    .neq('id', 0); // Hack to delete all
+                    .neq('id', 0);
 
                 if (error) throw error;
 
@@ -1649,7 +1662,8 @@
                 return d.toDateString();
             }).reverse();
 
-            const counts = last7Days.map(day => pesanData.filter(p => p.tanggal && new Date(p.tanggal).toDateString() === day).length);
+            const counts = last7Days.map(day => pesanData.filter(p => p.tanggal && new Date(p.tanggal).toDateString() === day)
+            .length);
             const labels = last7Days.map(day => new Date(day).toLocaleDateString('id-ID', { weekday: 'short' }));
 
             if (weeklyChart) weeklyChart.destroy();
@@ -1770,7 +1784,7 @@
         }
 
         // ============================================================
-        // 15. PASSWORD MANAGEMENT (DIPERBAIKI - UPDATE KE SUPABASE)
+        // 15. PASSWORD MANAGEMENT - UPDATE KE DATABASE
         // ============================================================
         function openPasswordModal() {
             passwordModal.classList.add('show');
@@ -1788,22 +1802,33 @@
 
         passwordForm.addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            if (!passwordLoaded) {
+                alert('⏳ Data belum siap, coba lagi nanti.');
+                return;
+            }
+
             const oldPass = $('oldPassword').value;
             const newPass = $('newPassword').value;
             const confirmPass = $('confirmPassword').value;
 
             if (oldPass !== PASSWORD_VALID) {
-                alert('Password lama salah!');
+                alert('❌ Password lama salah!');
                 return;
             }
 
             if (newPass !== confirmPass) {
-                alert('Konfirmasi password tidak cocok!');
+                alert('❌ Konfirmasi password tidak cocok!');
                 return;
             }
 
             if (newPass.length < 6) {
-                alert('Password baru minimal 6 karakter!');
+                alert('❌ Password baru minimal 6 karakter!');
+                return;
+            }
+
+            if (newPass === oldPass) {
+                alert('⚠️ Password baru sama dengan password lama!');
                 return;
             }
 
@@ -1812,35 +1837,26 @@
             submitBtn.textContent = 'Menyimpan...';
 
             try {
-                // 1. Update password di Supabase
+                console.log('🔄 Mengupdate password di database...');
+
                 const { error: updateError } = await supabaseClient
-                    .from('admin_settings')
-                    .update({ value: newPass })
-                    .eq('key', 'admin_password');
+                    .from('users')
+                    .update({ 
+                        password: newPass,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('username', USERNAME_VALID);
 
                 if (updateError) throw updateError;
 
-                // 2. Simpan riwayat perubahan (opsional)
-                const { error: historyError } = await supabaseClient
-                    .from('password_history')
-                    .insert([{
-                        old_password: oldPass,
-                        new_password: newPass,
-                        changed_at: new Date().toISOString()
-                    }]);
-
-                if (historyError) console.warn('Gagal mencatat riwayat:', historyError);
-
-                // 3. Update variabel global
                 PASSWORD_VALID = newPass;
-
-                // 4. Update localStorage sebagai fallback (opsional)
                 localStorage.setItem('adminPassword', newPass);
 
-                showToast('✅ Password berhasil diubah dan tersimpan di database!');
+                console.log('✅ Password berhasil diupdate di database!');
+                showToast('✅ Password berhasil diubah! Semua perangkat sekarang menggunakan password baru.');
                 closePasswordModal();
             } catch (err) {
-                console.error('Gagal mengubah password:', err);
+                console.error('❌ Gagal mengubah password:', err);
                 alert('❌ Gagal mengubah password: ' + err.message);
             } finally {
                 submitBtn.disabled = false;
@@ -1880,7 +1896,8 @@
 
         function closeWeeklyReport() {
             weeklyModal.classList.add('hide');
-            setTimeout(() => { weeklyModal.classList.remove('show'); weeklyModal.classList.remove('hide'); }, 300);
+            setTimeout(() => { weeklyModal.classList.remove('show');
+                weeklyModal.classList.remove('hide'); }, 300);
         }
 
         function generatePDF() {
@@ -1900,7 +1917,9 @@
             ]);
 
             doc.autoTable({
-                head: [['No', 'Kategori', 'Pesan', 'Tanggal']],
+                head: [
+                    ['No', 'Kategori', 'Pesan', 'Tanggal']
+                ],
                 body: tableData,
                 startY: 35,
                 theme: 'grid',
