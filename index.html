@@ -1221,17 +1221,48 @@
     <!-- SCRIPT -->
     <script>
         // ============================================================
-        // 1. AUTH & SESSION
+        // 1. AUTH & SESSION (DIPERBAIKI - MENGGUNAKAN SUPABASE)
         // ============================================================
         const USERNAME_VALID = 'admin';
-        let PASSWORD_VALID = localStorage.getItem('adminPassword') || 'osis2024';
+        let PASSWORD_VALID = 'osis2024'; // default sementara, akan di-overwrite
 
         const loginPage = document.getElementById('loginPage');
         const dashboardPage = document.getElementById('dashboardPage');
         const loginForm = document.getElementById('loginForm');
         const loginError = document.getElementById('loginError');
 
-        window.onload = () => {
+        // Fungsi untuk mengambil password dari Supabase (atau membuat default)
+        async function loadAdminPassword() {
+            try {
+                const { data, error } = await supabaseClient
+                    .from('admin_settings')
+                    .select('value')
+                    .eq('key', 'admin_password')
+                    .single();
+
+                if (error && error.code !== 'PGRST116') throw error;
+
+                if (data) {
+                    PASSWORD_VALID = data.value;
+                } else {
+                    // Buat default jika belum ada
+                    const defaultPass = 'osis2024';
+                    const { error: insertError } = await supabaseClient
+                        .from('admin_settings')
+                        .insert([{ key: 'admin_password', value: defaultPass }]);
+                    if (insertError) throw insertError;
+                    PASSWORD_VALID = defaultPass;
+                }
+            } catch (err) {
+                console.error('Gagal mengambil password dari Supabase:', err);
+                // Fallback ke localStorage (jika ada) atau default
+                PASSWORD_VALID = localStorage.getItem('adminPassword') || 'osis2024';
+            }
+        }
+
+        window.onload = async () => {
+            await loadAdminPassword(); // pastikan password terload sebelum cek login
+
             if (sessionStorage.getItem('isLoggedIn') === 'true') {
                 showDashboard();
             } else {
@@ -1739,7 +1770,7 @@
         }
 
         // ============================================================
-        // 15. PASSWORD MANAGEMENT
+        // 15. PASSWORD MANAGEMENT (DIPERBAIKI - UPDATE KE SUPABASE)
         // ============================================================
         function openPasswordModal() {
             passwordModal.classList.add('show');
@@ -1781,8 +1812,16 @@
             submitBtn.textContent = 'Menyimpan...';
 
             try {
-                // Simpan riwayat ke Supabase
-                const { error } = await supabaseClient
+                // 1. Update password di Supabase
+                const { error: updateError } = await supabaseClient
+                    .from('admin_settings')
+                    .update({ value: newPass })
+                    .eq('key', 'admin_password');
+
+                if (updateError) throw updateError;
+
+                // 2. Simpan riwayat perubahan (opsional)
+                const { error: historyError } = await supabaseClient
                     .from('password_history')
                     .insert([{
                         old_password: oldPass,
@@ -1790,21 +1829,19 @@
                         changed_at: new Date().toISOString()
                     }]);
 
-                if (error) throw error;
+                if (historyError) console.warn('Gagal mencatat riwayat:', historyError);
 
-                // Update password di local storage
+                // 3. Update variabel global
                 PASSWORD_VALID = newPass;
+
+                // 4. Update localStorage sebagai fallback (opsional)
                 localStorage.setItem('adminPassword', newPass);
 
-                showToast('✅ Password berhasil diubah dan dicatat!');
+                showToast('✅ Password berhasil diubah dan tersimpan di database!');
                 closePasswordModal();
             } catch (err) {
-                console.error('Gagal menyimpan riwayat password:', err);
-                // Tetap update password lokal meskipun gagal simpan riwayat (opsional, tergantung kebijakan)
-                PASSWORD_VALID = newPass;
-                localStorage.setItem('adminPassword', newPass);
-                showToast('⚠️ Password diubah, tapi gagal mencatat riwayat.');
-                closePasswordModal();
+                console.error('Gagal mengubah password:', err);
+                alert('❌ Gagal mengubah password: ' + err.message);
             } finally {
                 submitBtn.disabled = false;
                 submitBtn.textContent = 'Simpan Perubahan';
